@@ -1,0 +1,119 @@
+{
+  "name": "Taqwim",
+  "short_name": "Taqwim",
+  "description": "Dates islamiques, heures de prière, Qibla, Coran, guides pratiques, outils et histoires des prophètes",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EDF2F1",
+  "theme_color": "#0B6E73",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/",
+  "orientation": "portrait",
+  "categories": [
+    "lifestyle",
+    "education",
+    "utilities"
+  ],
+  "dir": "ltr",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "shortcuts": [
+    {
+      "name": "Heures de prière",
+      "short_name": "Prières",
+      "url": "/#prayer",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Histoires des prophètes",
+      "short_name": "Histoires",
+      "url": "/histoires/",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Guides pratiques",
+      "short_name": "Guides",
+      "url": "/guides/",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Outils (zakat, succession, qada)",
+      "short_name": "Outils",
+      "url": "/outils/",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/accueil.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Dates et prières"
+    },
+    {
+      "src": "/screenshots/histoires.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Histoires des prophètes"
+    },
+    {
+      "src": "/screenshots/guides.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Guides pratiques"
+    },
+    {
+      "src": "/screenshots/large.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Taqwim sur ordinateur"
+    }
+  ]
+}

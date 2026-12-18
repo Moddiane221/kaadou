@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Administration · Taqwim</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#EDF2F1;--surface:#FFFFFF;--ink:#12292E;--muted:#51696D;--line:#D3DEDC;--accent:#0B6E73;--accent-ink:#FFFFFF;--tint:#E1EEEC;--warn:#A8461A;--good:#1E7A4C;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#0A181C;--surface:#10262B;--ink:#E3EEEC;--muted:#92AAAD;--line:#21393E;--accent:#4DBEC2;--accent-ink:#06191B;--tint:#0F2F33;--warn:#F0956A;--good:#6FD39B;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-inline:16px;padding-block:20px 96px}
+.wrap{max-width:720px;margin-inline:auto;display:grid;gap:22px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:1.35rem}
+.pill{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 10px;border:1px solid var(--muted);border-radius:999px;color:var(--muted)}
+.top .btn{margin-inline-start:auto}
+h1,h2{margin:0;line-height:1.2}
+h1{font-size:1.5rem} h2{font-size:1.15rem}
+p{margin:0}
+.muted{color:var(--muted)} .note{font-size:.85rem;color:var(--muted);max-width:65ch}
+.f{display:grid;gap:4px;font-size:.85rem;font-weight:600;color:var(--muted);min-width:0}
+input,select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;min-width:0}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{min-height:44px;padding:9px 18px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.slot{display:grid;gap:12px;margin:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.slot legend,.slot-box legend{padding-inline:6px;font-weight:700}
+.slot-box{display:grid;gap:12px;margin:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.g-adsense{display:grid;gap:8px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
+.sw input{width:22px;min-height:22px;height:22px}
+.pvf{width:100%;height:160px;border:1px dashed var(--line);border-radius:8px;background:#fff}
+.msg{padding:10px 14px;border-radius:8px;background:var(--tint);font-size:.92rem}
+.msg.err{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.msg.ok{color:var(--good)}
+.bar{position:fixed;inset-inline:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.login{display:grid;gap:14px;max-width:380px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/admin/"><img src="/logo.svg" width="36" height="36" alt=""><span>Taqwim</span></a>
+    <span class="pill">Administration</span>
+    <a class="btn ghost" href="/admin/contenu/" style="min-height:44px;display:inline-flex;align-items:center;text-decoration:none">Modifier le contenu</a>
+    <button class="btn ghost" id="logout" type="button" hidden>Se déconnecter</button>
+  </header>
+
+  <p class="muted" id="boot">Chargement…</p>
+
+  <section id="login" hidden>
+    <form class="login" id="loginForm" autocomplete="on">
+      <h1>Connexion</h1>
+      <label class="f">Identifiant<input id="user" name="username" type="text" autocomplete="username" required></label>
+      <label class="f">Mot de passe<input id="pass" name="password" type="password" autocomplete="current-password" required></label>
+      <div class="msg err" id="loginErr" role="alert" hidden></div>
+      <button class="btn" id="loginBtn" type="submit">Se connecter</button>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="wrap" style="gap:22px">
+      <div style="display:grid;gap:6px">
+        <h1>Publicités</h1>
+        <p class="note">Collez le code fourni par votre régie (Google AdSense ou autre), ou utilisez une bannière image avec un lien. Les changements apparaissent sur le site dans la minute qui suit l'enregistrement. Les visiteurs ne voient les annonces qu'après avoir accepté le bandeau de consentement.</p>
+      </div>
+      <fieldset class="slot-box" id="adsense">
+        <legend>Google AdSense <span class="muted">· identifiant du compte</span></legend>
+        <label class="f">Identifiant d'éditeur<input id="client" type="text" placeholder="ca-pub-1234567890123456" autocomplete="off" spellcheck="false" maxlength="40"></label>
+        <label class="sw"><input type="checkbox" id="auto"> Activer les annonces automatiques (réglées dans votre compte AdSense)</label>
+        <p class="note">Trouvez l'identifiant dans AdSense, menu Compte, Informations sur le compte. Il commence par « ca-pub- ». Une fois enregistré, la ligne ads.txt de Google est générée automatiquement si le champ ci-dessous est vide. Les annonces ne s'affichent qu'après acceptation des visiteurs.</p>
+      </fieldset>
+      <div id="slots" style="display:grid;gap:16px"></div>
+      <fieldset class="slot-box" id="offdates">
+        <legend>Dates officielles au Sénégal</legend>
+        <p class="note">Une fois la date annoncée (CONACOC), saisissez-la : elle s'affiche à la place de la date calculée sur la page « Dates ».</p>
+        <div id="offList" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div>
+      </fieldset>
+      <fieldset class="slot-box" id="dons">
+        <legend>Dons reçus (PayTech)</legend>
+        <p class="note" id="donSum">Chargement…</p>
+        <div id="donList" style="display:grid;gap:4px;font-size:.9rem"></div>
+        <p class="note">Les paiements sont confirmés par la notification sécurisée de PayTech. Les dons « test » ne sont pas comptés dans le total.</p>
+      </fieldset>
+      <div style="display:grid;gap:8px">
+        <h2>Fichier ads.txt</h2>
+        <label class="f">Contenu servi sur /ads.txt<textarea id="adstxt" rows="4" spellcheck="false" autocomplete="off" placeholder="google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0"></textarea></label>
+        <p class="note">Une ligne par régie. Pour AdSense, remplacez pub-0000000000000000 par votre identifiant d'éditeur, indiqué dans votre compte.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="bar" id="saveBar" hidden>
+  <span class="msg" id="status" role="status" aria-live="polite" hidden></span>
+  <button class="btn" id="save" type="button">Enregistrer</button>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const HDR = { "X-Requested-With": "taqwim", "Content-Type": "application/json" };
+const SLOTS = [
+  { id: "top", name: "Bandeau haut", hint: "sous la date du jour" },
+  { id: "mid", name: "Milieu de page", hint: "sous les onglets" },
+  { id: "bottom", name: "Bas de page", hint: "avant le pied de page" }
+];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function view(name) {
+  $("#boot").hidden = true;
+  $("#login").hidden = name !== "login";
+  $("#app").hidden = name !== "app";
+  $("#saveBar").hidden = name !== "app";
+  $("#logout").hidden = name !== "app";
+}
+function say(text, kind) {
+  const el = $("#status");
+  el.hidden = !text;
+  el.textContent = text || "";
+  el.className = "msg" + (kind ? " " + kind : "");
+}
+
+function slotHTML(m) {
+  return `<fieldset class="slot" data-id="${m.id}">
+  <legend>${m.name} <span class="muted">· ${m.hint}</span></legend>
+  <label class="sw"><input type="checkbox" class="en"> Activé sur le site</label>
+  <label class="f">Type d'annonce
+    <select class="ty"><option value="code">Code HTML ou script (AdSense, autre régie)</option><option value="adsense">Bloc AdSense (identifiant de bloc)</option><option value="image">Bannière image avec lien</option></select>
+  </label>
+  <div class="g-adsense"><label class="f">Identifiant de bloc AdSense (chiffres)<input class="as" type="text" inputmode="numeric" placeholder="1234567890" maxlength="20" autocomplete="off"></label><p class="note">Créez un bloc « Display, adaptatif » dans AdSense, puis copiez le nombre après data-ad-slot.</p></div>
+  <div class="g-code"><label class="f">Code fourni par la régie<textarea class="co" rows="6" spellcheck="false" autocomplete="off"></textarea></label></div>
+  <div class="g-image" style="display:grid;gap:12px">
+    <label class="f">Adresse de l'image (https)<input class="im" type="url" placeholder="https://…"></label>
+    <label class="f">Adresse du lien (https)<input class="li" type="url" placeholder="https://…"></label>
+    <label class="f">Texte alternatif<input class="al" type="text" maxlength="200"></label>
+  </div>
+  <div class="btns"><button type="button" class="btn ghost pv">Aperçu</button></div>
+  <iframe class="pvf" sandbox="allow-scripts" title="Aperçu de l'annonce" hidden></iframe>
+</fieldset>`;
+}
+function syncType(f) {
+  const t = f.querySelector(".ty").value;
+  f.querySelector(".g-code").hidden = t !== "code";
+  f.querySelector(".g-image").hidden = t !== "image";
+  f.querySelector(".g-adsense").hidden = t !== "adsense";
+  f.querySelector(".pv").hidden = t === "adsense";
+}
+function render(cfg) {
+  $("#slots").innerHTML = SLOTS.map(slotHTML).join("");
+  document.querySelectorAll(".slot").forEach((f) => {
+    const s = cfg.slots.find((x) => x.id === f.dataset.id) || {};
+    f.querySelector(".en").checked = !!s.enabled;
+    f.querySelector(".ty").value = s.type === "image" ? "image" : s.type === "adsense" ? "adsense" : "code";
+    f.querySelector(".as").value = s.adslot || "";
+    f.querySelector(".co").value = s.code || "";
+    f.querySelector(".im").value = s.image || "";
+    f.querySelector(".li").value = s.link || "";
+    f.querySelector(".al").value = s.alt || "";
+    syncType(f);
+    f.querySelector(".ty").addEventListener("change", () => syncType(f));
+    f.querySelector(".pv").addEventListener("click", () => preview(f));
+  });
+  $("#adstxt").value = cfg.adsTxt || "";
+  $("#client").value = cfg.adsenseClient || "";
+  renderOff(cfg.official);
+  $("#auto").checked = !!cfg.autoAds;
+}
+function preview(f) {
+  const frame = f.querySelector(".pvf");
+  const image = f.querySelector(".ty").value === "image";
+  let html;
+  if (image) {
+    const src = f.querySelector(".im").value.trim();
+    html = src ? `<img src="${esc(src)}" alt="${esc(f.querySelector(".al").value)}" style="max-width:100%;height:auto">` : "<p>Ajoutez l'adresse de l'image.</p>";
+  } else {
+    html = f.querySelector(".co").value || "<p>Aucun code.</p>";
+  }
+  frame.srcdoc = '<!doctype html><body style="margin:8px;font:14px system-ui">' + html;
+  frame.hidden = false;
+}
+function collect() {
+  return {
+    slots: [...document.querySelectorAll(".slot")].map((f) => ({
+      id: f.dataset.id,
+      enabled: f.querySelector(".en").checked,
+      type: f.querySelector(".ty").value,
+      code: f.querySelector(".co").value,
+      image: f.querySelector(".im").value.trim(),
+      link: f.querySelector(".li").value.trim(),
+      alt: f.querySelector(".al").value.trim(),
+      adslot: f.querySelector(".as").value.trim()
+    })),
+    adsTxt: $("#adstxt").value,
+    adsenseClient: $("#client").value.trim(),
+    autoAds: $("#auto").checked,
+    official: Object.fromEntries([...document.querySelectorAll("#offList input")].filter((i) => i.value).map((i) => [i.dataset.k, i.value]))
+  };
+}
+
+const OFF = [["ramadan", "Début du Ramadan"], ["qadr", "Nuit du Destin"], ["korite", "Korité"], ["arafat", "Arafat"], ["tabaski", "Tabaski"], ["newyear", "Nouvel an hégirien"], ["achoura", "Tamkharit / Achoura"], ["magal", "Magal de Touba"], ["gamou", "Gamou / Mawlid"], ["miraj", "Isra' et Mi'raj"]];
+function renderOff(o) {
+  $("#offList").innerHTML = OFF.map(([k, n]) => `<label class="f">${n}<input type="date" data-k="${k}" value="${esc((o && o[k]) || "")}"></label>`).join("");
+}
+async function loadDons() {
+  try {
+    const r = await fetch("/api/paytech/stats", { credentials: "same-origin" });
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    $("#donSum").textContent = d.count + " don(s), " + new Intl.NumberFormat("fr-FR").format(d.total) + " FCFA au total.";
+    $("#donList").innerHTML = d.recent.map((x) => "<div>" + esc(new Date(x.at).toLocaleString("fr-FR")) + " · " + esc(new Intl.NumberFormat("fr-FR").format(x.amount)) + " FCFA" + (x.env === "test" ? " (test)" : "") + (x.method ? " · " + esc(x.method) : "") + "</div>").join("");
+  } catch (e) { $("#donSum").textContent = "Statistiques indisponibles."; }
+}
+async function load() {
+  try {
+    const r = await fetch("/api/ads?all=1", { credentials: "same-origin" });
+    if (r.status === 401) return view("login");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    render(await r.json());
+    view("app");
+    loadDons();
+  } catch (e) {
+    $("#boot").hidden = false;
+    $("#boot").textContent = "Impossible de joindre le serveur. Cette page ne fonctionne qu'une fois le site en ligne sur l'hébergement (PHP activé).";
+  }
+}
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $("#loginErr"), btn = $("#loginBtn");
+  err.hidden = true;
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/login", {
+      method: "POST", headers: HDR, credentials: "same-origin",
+      body: JSON.stringify({ user: $("#user").value, password: $("#pass").value })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = d.error || "Connexion impossible."; err.hidden = false; return; }
+    $("#pass").value = "";
+    await load();
+  } catch (x) {
+    err.textContent = "Impossible de joindre le serveur."; err.hidden = false;
+  } finally { btn.disabled = false; }
+});
+
+$("#logout").addEventListener("click", async () => {
+  try { await fetch("/api/login", { method: "DELETE", headers: HDR, credentials: "same-origin" }); } catch (e) {}
+  say("");
+  view("login");
+});
+
+$("#save").addEventListener("click", async () => {
+  const btn = $("#save");
+  btn.disabled = true;
+  say("Enregistrement…");
+  try {
+    const r = await fetch("/api/ads", { method: "PUT", headers: HDR, credentials: "same-origin", body: JSON.stringify(collect()) });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { view("login"); return; }
+    if (!r.ok) { say(d.error || "Enregistrement impossible.", "err"); return; }
+    say("Enregistré. Visible sur le site d'ici une minute.", "ok");
+  } catch (e) {
+    say("Impossible de joindre le serveur.", "err");
+  } finally { btn.disabled = false; }
+});
+
+load();
+</script>
+</body>
+</html>

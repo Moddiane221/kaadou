@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Contenu · Administration Taqwim</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#EDF2F1;--surface:#FFFFFF;--ink:#12292E;--muted:#51696D;--line:#D3DEDC;--accent:#0B6E73;--accent-ink:#FFFFFF;--tint:#E1EEEC;--warn:#A8461A;--good:#1E7A4C;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#0A181C;--surface:#10262B;--ink:#E3EEEC;--muted:#92AAAD;--line:#21393E;--accent:#4DBEC2;--accent-ink:#06191B;--tint:#0F2F33;--warn:#F0956A;--good:#6FD39B;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:1.25rem}
+.pill{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 10px;border:1px solid var(--muted);border-radius:999px;color:var(--muted)}
+h1{font-size:1.3rem;margin:0 0 4px} p{margin:0}
+.muted{color:var(--muted)} .note{font-size:.85rem;color:var(--muted)}
+input[type=text],input[type=search]{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{min-height:40px;padding:6px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.warn{background:transparent;color:var(--warn);border-color:var(--warn)}
+.btn:disabled{opacity:.5;cursor:default}
+.layout{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.layout{grid-template-columns:280px minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;align-content:start;min-width:0}
+#list{display:grid;gap:2px;max-height:260px;overflow:auto}
+@media(min-width:900px){#list{max-height:calc(100vh - 300px)}}
+#list button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:.88rem;word-break:break-all}
+#list button:hover{background:var(--tint)} #list button[aria-current=true]{background:var(--accent);color:var(--accent-ink)}
+#list .dot{color:var(--good);font-weight:700} #list button[aria-current=true] .dot{color:inherit}
+.modes{display:grid;gap:4px;font-size:.9rem}
+.modes label{display:flex;gap:8px;align-items:flex-start}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools .sep{width:1px;height:26px;background:var(--line);margin-inline:2px}
+.msg{padding:9px 12px;border-radius:8px;background:var(--tint);font-size:.9rem}
+.msg.err{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.msg.ok{color:var(--good)}
+.f{display:grid;gap:3px;font-size:.82rem;font-weight:600;color:var(--muted)}
+iframe{width:100%;height:calc(100vh - 190px);min-height:420px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.stick{position:sticky;top:0;z-index:5}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/admin/"><img src="/logo.svg" width="32" height="32" alt=""><span>Taqwim</span></a>
+  <span class="pill">Contenu</span>
+  <a class="btn ghost" href="/admin/" style="margin-inline-start:auto">← Publicités et réglages</a>
+</header>
+
+<div id="deny" class="panel" hidden>
+  <h1>Connexion requise</h1>
+  <p class="muted">Connectez-vous d'abord à l'administration, puis revenez sur cette page.</p>
+  <p><a class="btn" href="/admin/">Se connecter</a></p>
+</div>
+
+<div id="app" class="layout" hidden>
+  <aside class="panel">
+    <div>
+      <h1>Pages</h1>
+      <p class="note">Choisissez une page, puis cliquez sur un texte pour le modifier.</p>
+    </div>
+    <input type="search" id="q" placeholder="Rechercher une page…" aria-label="Rechercher une page" autocomplete="off">
+    <div id="list" role="list"></div>
+    <div class="modes">
+      <label><input type="radio" name="mode" value="page" checked><span><b>Cette page seulement</b></span></label>
+      <label><input type="radio" name="mode" value="global"><span><b>Tout le site</b><br><span class="muted">Un texte identique (pied de page, menus, avertissements) est changé sur toutes les pages.</span></span></label>
+    </div>
+    <a class="btn ghost" href="/api/content?export=1" download>Télécharger une sauvegarde</a>
+  </aside>
+
+  <main style="display:grid;gap:10px;min-width:0">
+    <div class="panel stick">
+      <div class="tools" id="tools">
+        <button class="btn ghost" type="button" data-cmd="bold" title="Gras"><b>G</b></button>
+        <button class="btn ghost" type="button" data-cmd="italic" title="Italique"><i>I</i></button>
+        <button class="btn ghost" type="button" data-cmd="link" title="Ajouter un lien">Lien</button>
+        <button class="btn ghost" type="button" data-cmd="unlink" title="Retirer le lien">Sans lien</button>
+        <span class="sep"></span>
+        <button class="btn ghost" type="button" data-cmd="add" title="Ajouter un paragraphe ou un élément de liste après le texte sélectionné">＋ Ajouter dessous</button>
+        <button class="btn warn" type="button" data-cmd="hide" title="Masquer ou supprimer le texte sélectionné">Masquer</button>
+        <button class="btn ghost" type="button" data-cmd="restore" title="Revenir au texte d'origine">↩ Rétablir</button>
+        <span class="sep"></span>
+        <button class="btn" type="button" id="save" disabled>Enregistrer</button>
+        <button class="btn warn" type="button" id="reset" disabled>Tout annuler sur cette page</button>
+      </div>
+      <p class="note" id="hint">Choisissez une page à gauche.</p>
+      <div class="msg" id="msg" hidden role="status"></div>
+      <details id="metaBox" style="display:none"><summary class="note" style="cursor:pointer">Titre et description de la page (Google, WhatsApp)</summary><div id="meta" style="display:grid;gap:8px;margin-top:8px">
+        <label class="f">Titre de l'onglet et du partage<input type="text" id="mTitle" maxlength="160"></label>
+        <label class="f">Description (Google, WhatsApp)<input type="text" id="mDesc" maxlength="400"></label>
+      </div></details>
+    </div>
+    <iframe id="frame" title="Aperçu modifiable de la page" hidden></iframe>
+  </main>
+</div>
+
+<script>
+"use strict";
+const HDR = { "X-Requested-With": "taqwim", "Content-Type": "application/json" };
+const $ = (s) => document.querySelector(s);
+const frame = $("#frame"), msg = $("#msg");
+let pages = [], edited = new Set(), cur = null, act = null, dirty = false, orig = { title: "", desc: "" };
+
+function say(t, kind) { msg.hidden = !t; msg.textContent = t || ""; msg.className = "msg" + (kind ? " " + kind : ""); }
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+const key = () => (mode() === "global" ? "*" : cur);
+const setDirty = (v) => { dirty = v; $("#save").disabled = !v || !cur; };
+
+async function boot() {
+  let r;
+  try { r = await fetch("/api/content?list=1", { credentials: "same-origin", cache: "no-store" }); } catch { r = null; }
+  if (!r || !r.ok) { $("#deny").hidden = false; return; }
+  const { keys } = await r.json();
+  edited = new Set(keys);
+  $("#app").hidden = false;
+  let locs = [];
+  try {
+    const x = await (await fetch("/sitemap.xml", { cache: "no-store" })).text();
+    locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => { try { return new URL(m[1]).pathname; } catch { return null; } }).filter(Boolean);
+  } catch {}
+  pages = [...new Set(["/", ...locs, "/confidentialite.html"])];
+  drawList();
+}
+
+function drawList() {
+  const f = $("#q").value.trim().toLowerCase();
+  const box = $("#list");
+  box.textContent = "";
+  pages.filter((p) => !f || p.toLowerCase().includes(f)).forEach((p) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "listitem");
+    if (p === cur) b.setAttribute("aria-current", "true");
+    const s = document.createElement("span"); s.textContent = p === "/" ? "/ (accueil)" : p;
+    b.appendChild(s);
+    if (edited.has("p:" + p)) { const d = document.createElement("span"); d.className = "dot"; d.textContent = "●"; d.title = "Modifiée"; b.appendChild(d); }
+    b.onclick = () => openPage(p);
+    box.appendChild(b);
+  });
+}
+$("#q").addEventListener("input", drawList);
+
+function confirmLeave() { return !dirty || confirm("Des modifications ne sont pas enregistrées. Les abandonner ?"); }
+
+function openPage(p) {
+  if (!confirmLeave()) return;
+  cur = p; act = null; setDirty(false); say("Chargement de la page…");
+  frame.hidden = false;
+  frame.src = p + (p.includes("?") ? "&" : "?") + "tqraw=1";
+  drawList();
+}
+document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener("change", () => { if (cur) { const p = cur; if (!confirmLeave()) { document.querySelector('input[name=mode][value=' + (mode() === "global" ? "page" : "global") + ']').checked = true; return; } dirty = false; frame.src = p + "?tqraw=1&r=" + Date.now(); say("Chargement…"); } }));
+
+frame.addEventListener("load", async () => {
+  if (!cur) return;
+  const d = frame.contentDocument, w = frame.contentWindow;
+  if (!d || !w.TQC) { say("Cette page ne peut pas être modifiée ici.", "err"); return; }
+  const st = d.createElement("style");
+  st.textContent = '[data-ed],[data-ed-new]{cursor:text;outline:1px dashed rgba(11,110,115,.35);outline-offset:2px;border-radius:2px}[data-ed]:hover,[data-ed-new]:hover{outline-color:#0B6E73;background:rgba(11,110,115,.08)}[data-ed-new]{outline:1px dashed #1E7A4C;background:rgba(30,122,76,.08)}[data-ovr]{background:rgba(232,176,64,.18)}.tq-hidden{opacity:.35!important;text-decoration:line-through}.tq-active{outline:2px solid #0B6E73!important;background:rgba(11,110,115,.1)!important}[hidden]{display:revert!important}.ad,#adBanner,.consent,.rc,#rcPanel,[id^="ad-"]{display:none!important}body{padding-top:0!important}';
+  d.head.appendChild(st);
+  d.querySelectorAll("details").forEach((x) => (x.open = true));
+  d.querySelectorAll("[data-ed]").forEach((el) => { el._raw = el.innerHTML; el._orig = w.TQC.sanitize(el.innerHTML); });
+  orig = { title: d.title, desc: (d.querySelector('meta[name="description"]') || {}).content || "" };
+  let ov = null;
+  try {
+    const r = await fetch("/api/content?edit=1&path=" + encodeURIComponent(key()), { credentials: "same-origin", cache: "no-store" });
+    if (r.ok) ov = await r.json();
+  } catch {}
+  if (ov) w.TQC.apply(d, ov, { edit: true });
+  const isPage = mode() === "page";
+  $("#metaBox").style.display = isPage ? "block" : "none";
+  $("#mTitle").value = (isPage && ov && ov.title) || ""; $("#mTitle").placeholder = orig.title;
+  $("#mDesc").value = (isPage && ov && ov.desc) || ""; $("#mDesc").placeholder = orig.desc;
+  $("#reset").disabled = false;
+  d.querySelectorAll("[data-ed-new]").forEach(() => {});
+  wire(d, w);
+  const n = d.querySelectorAll("[data-ed]").length;
+  say("");
+  $("#hint").textContent = (isPage ? "Page : " + cur : "Mode « tout le site » : les changements s'appliquent à toutes les pages ayant le même texte.") + " · " + n + " textes modifiables. Cliquez sur un texte (contour pointillé) pour l'éditer ; les textes en jaune ont déjà été modifiés.";
+});
+
+function activate(el) {
+  const d = frame.contentDocument;
+  if (act && act !== el) act.removeAttribute("contenteditable"), act.classList.remove("tq-active");
+  act = el;
+  if (el) { el.setAttribute("contenteditable", "true"); el.classList.add("tq-active"); }
+}
+
+function wire(d, w) {
+  d.addEventListener("mousedown", (e) => {
+    const el = e.target.closest && e.target.closest("[data-ed],[data-ed-new]");
+    if (el) activate(el);
+  }, true);
+  d.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("a,summary,button,label,form")) e.preventDefault();
+  }, true);
+  d.addEventListener("submit", (e) => e.preventDefault(), true);
+  d.addEventListener("input", () => setDirty(true));
+  d.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && act) { e.preventDefault(); d.execCommand("insertLineBreak"); }
+  }, true);
+  d.addEventListener("paste", (e) => {
+    if (!act) return;
+    e.preventDefault();
+    const t = (e.clipboardData || w.clipboardData).getData("text/plain");
+    d.execCommand("insertText", false, t);
+  }, true);
+}
+
+$("#tools").addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+$("#tools").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cmd]");
+  if (!b) return;
+  const d = frame.contentDocument;
+  if (!d || !cur) return;
+  const c = b.dataset.cmd;
+  if (c !== "restore" && c !== "hide" && c !== "add" && !act) { say("Cliquez d'abord sur un texte dans la page.", "err"); return; }
+  say("");
+  if (c === "bold") d.execCommand("bold");
+  else if (c === "italic") d.execCommand("italic");
+  else if (c === "unlink") d.execCommand("unlink");
+  else if (c === "link") {
+    const u = prompt("Adresse du lien (https://… ou /guides/…)", "https://");
+    if (u) d.execCommand("createLink", false, u.trim());
+  } else if (c === "add") {
+    if (!act) { say("Cliquez d'abord sur le paragraphe ou l'élément de liste après lequel ajouter.", "err"); return; }
+    const t = act.tagName.toLowerCase();
+    if (!["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote"].includes(t) && !act.hasAttribute("data-ed-new")) { say("Choisissez un paragraphe, un titre ou un élément de liste.", "err"); return; }
+    const li = t === "li";
+    const n = d.createElement(li ? "li" : "p");
+    n.setAttribute("data-ed-new", "1");
+    n.textContent = "Nouveau texte";
+    act.parentNode.insertBefore(n, act.nextSibling);
+    activate(n); n.focus();
+    d.getSelection().selectAllChildren(n);
+  } else if (c === "hide") {
+    if (!act) { say("Cliquez d'abord sur le texte à masquer.", "err"); return; }
+    if (act.hasAttribute("data-ed-new")) { const x = act; activate(null); x.remove(); }
+    else act.classList.toggle("tq-hidden");
+  } else if (c === "restore") {
+    if (!act) { say("Cliquez d'abord sur le texte à rétablir.", "err"); return; }
+    if (act.hasAttribute("data-ed")) { act.innerHTML = act._raw; act.removeAttribute("data-ovr"); act.classList.remove("tq-hidden"); }
+  }
+  setDirty(true);
+});
+$("#mTitle").addEventListener("input", () => setDirty(true));
+$("#mDesc").addEventListener("input", () => setDirty(true));
+
+function collect() {
+  const d = frame.contentDocument, w = frame.contentWindow;
+  const t = {}, hide = [], add = [];
+  d.querySelectorAll("[data-ed]").forEach((el) => {
+    const h = el.getAttribute("data-ed");
+    const now = w.TQC.sanitize(el.innerHTML);
+    if (now !== el._orig) t[h] = now;
+    if (el.classList.contains("tq-hidden")) hide.push(h);
+  });
+  d.querySelectorAll("[data-ed-new]").forEach((el) => {
+    let a = el.previousElementSibling;
+    while (a && !a.hasAttribute("data-ed")) a = a.previousElementSibling;
+    const html = w.TQC.sanitize(el.innerHTML);
+    if (!a || !el.textContent.trim()) return;
+    add.push({ after: a.getAttribute("data-ed"), tag: el.tagName.toLowerCase() === "li" ? "li" : "p", html });
+  });
+  const out = { t, hide, add };
+  if (mode() === "page") {
+    const ti = $("#mTitle").value.trim(), de = $("#mDesc").value.trim();
+    out.title = ti && ti !== orig.title ? ti : "";
+    out.desc = de && de !== orig.desc ? de : "";
+  }
+  return out;
+}
+
+$("#save").onclick = async () => {
+  if (!cur) return;
+  const b = $("#save"); b.disabled = true; say("Enregistrement…");
+  try {
+    const r = await fetch("/api/content", { method: "PUT", headers: HDR, credentials: "same-origin", body: JSON.stringify({ path: key(), content: collect() }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { say(j.error || "Échec de l'enregistrement.", "err"); b.disabled = false; return; }
+    const k = mode() === "global" ? "global" : "p:" + cur;
+    if (j.removed) edited.delete(k); else edited.add(k);
+    dirty = false; drawList();
+    say("Enregistré. Les visiteurs voient la modification dans la minute qui suit.", "ok");
+  } catch { say("Connexion impossible. Réessayez.", "err"); b.disabled = false; }
+};
+
+$("#reset").onclick = async () => {
+  if (!cur) return;
+  if (!confirm(mode() === "global" ? "Annuler toutes les modifications « tout le site » ?" : "Annuler toutes les modifications de cette page et revenir au texte d'origine ?")) return;
+  try {
+    const r = await fetch("/api/content", { method: "DELETE", headers: HDR, credentials: "same-origin", body: JSON.stringify({ path: key() }) });
+    if (!r.ok) { say("Échec.", "err"); return; }
+    edited.delete(mode() === "global" ? "global" : "p:" + cur);
+    dirty = false; drawList(); frame.src = cur + "?tqraw=1&r=" + Date.now();
+    say("Modifications annulées.", "ok");
+  } catch { say("Connexion impossible.", "err"); }
+};
+
+addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+boot();
+</script>
+</body>
+</html>

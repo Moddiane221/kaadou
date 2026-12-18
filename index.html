@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta name="google-adsense-account" content="ca-pub-8417437223756934">
+<meta name="google-site-verification" content="IVCjLLxc8TBK2iZcP_8yEq8s-nk0Yuaf9PaxQkvNVcc" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0B6E73" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A181C" media="(prefers-color-scheme: dark)">
+<title>Taqwim : dates islamiques, heures de prière, guides</title>
+<meta name="description" content="Convertisseur de dates hégiriennes, heures de prière, Qibla, guides pratiques, outils (zakat, succession) et histoires des prophètes. Gratuit, en français.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Taqwim">
+<meta property="og:title" content="Taqwim : dates islamiques, heures de prière, guides">
+<meta property="og:description" content="Dates hégiriennes, heures de prière, Qibla, Ramadan, Zakat et tasbih.">
+<link rel="canonical" href="https://www.kaadou.com/">
+<meta property="og:url" content="https://www.kaadou.com/">
+<meta property="og:image" content="https://www.kaadou.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.kaadou.com/#site","url":"https://www.kaadou.com/","name":"Taqwim","inLanguage":"fr","description":"Dates islamiques, heures de prière, guides pratiques, outils et histoires des prophètes, en français."},{"@type":"Organization","@id":"https://www.kaadou.com/#org","name":"Taqwim","url":"https://www.kaadou.com/","logo":"https://www.kaadou.com/icon-512.png","sameAs":[]}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap">
+<style>
+/* Concept : application en une colonne. La date hégirienne du jour sert de bandeau, une bande d'onglets en dessous, un seul panneau de travail à la fois. */
+:root{
+  --bg:#EDF2F1; --surface:#FFFFFF; --ink:#12292E; --muted:#51696D; --line:#D3DEDC;
+  --accent:#0B6E73; --accent-ink:#FFFFFF; --brass:#8E5F0E; --tint:#E1EEEC;
+  --her:#8A3C6E; --him:#2F5D8C; --warn:#A8461A; --good:#1E7A4C;
+  --f-display:'Reem Kufi','Segoe UI',system-ui,sans-serif;
+  --f-body:'Figtree','Segoe UI',system-ui,sans-serif;
+  --f-ar:'Amiri','Noto Naskh Arabic','Traditional Arabic',serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A181C; --surface:#10262B; --ink:#E3EEEC; --muted:#92AAAD; --line:#21393E;
+  --accent:#4DBEC2; --accent-ink:#06191B; --brass:#E2B558; --tint:#0F2F33;
+  --her:#E39BC8; --him:#8FB8E6; --warn:#F0956A; --good:#6FD39B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A181C; --surface:#10262B; --ink:#E3EEEC; --muted:#92AAAD; --line:#21393E;
+  --accent:#4DBEC2; --accent-ink:#06191B; --brass:#E2B558; --tint:#0F2F33;
+  --her:#E39BC8; --him:#8FB8E6; --warn:#F0956A; --good:#6FD39B; color-scheme:dark}
+
+*{box-sizing:border-box}
+:root{color-scheme:light}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);padding-inline:16px;padding-block:20px 56px}
+.wrap{max-width:760px;margin-inline:auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.4rem;line-height:1.2}
+h3{font-size:1.05rem;line-height:1.3}
+p{margin:0}
+.muted{color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted);max-width:65ch}
+.ar{font-family:var(--f-ar);font-size:1.3rem;line-height:1.5;color:var(--brass)}
+.ar.sm{font-size:1rem;margin-inline-start:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* bandeau */
+.mast{display:grid;gap:2px;padding-bottom:14px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.hdate{font-size:clamp(1.9rem,8.5vw,3rem);line-height:1.1;margin-top:4px}
+.gdate{color:var(--muted)}
+.next{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--tint)}
+.next strong{font-family:var(--f-display);font-size:1.15rem}
+.cd{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+
+/* marque, publicités, consentement, pied de page */
+.brand{display:flex;align-items:center;gap:10px;width:max-content;color:var(--ink);text-decoration:none;font-family:var(--f-display);font-weight:700;font-size:1.5rem;margin-bottom:16px}
+.ad{display:grid;gap:4px;justify-items:center;margin-block:14px;min-width:0;overflow:hidden}
+.ad small{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ad-body{max-width:100%;overflow-x:auto;display:flex;justify-content:center}
+.ad-body img{height:auto}
+.discover{margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+.discover h2{font-size:1.4rem;margin:0 0 6px}
+.discover-lead{margin:0 0 14px;color:var(--muted);max-width:62ch}
+.discover-grid{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.discover-grid a{display:grid;gap:3px;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;background:var(--surface,transparent)}
+.discover-grid a:hover{border-color:var(--accent)}
+.discover-grid b{color:var(--accent)}
+.discover-grid span{font-size:.88rem;color:var(--muted)}
+.foot{display:grid;gap:6px;margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.foot a,.linkbtn{color:var(--accent)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.consent{position:fixed;inset-inline:0;bottom:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;background:var(--surface);border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.consent p{flex:1 1 280px;max-width:62ch;font-size:.9rem}
+
+/* réglages */
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-block:12px}
+.f{display:grid;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted);min-width:0}
+.grow{flex:1 1 100%}
+.bar .f:not(.grow){flex:1 1 140px}
+select,input{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:500;min-width:0}
+input[type=number]{font-variant-numeric:tabular-nums}
+
+/* onglets */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;white-space:nowrap}
+a.tabl{text-decoration:none;border-color:var(--accent);color:var(--accent)}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.tab.her .dot{background:var(--her)} .tab.him .dot{background:var(--him)}
+.tab[aria-selected=true] .dot{background:var(--accent-ink)}
+
+/* panneaux */
+.panel{display:grid;gap:22px;padding-top:22px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px}
+.two>*,.panel>*{min-width:0}
+.box{display:grid;gap:12px;align-content:start}
+.row3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr) minmax(0,1fr);gap:8px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.out{display:grid;gap:4px;padding:14px 16px;border-radius:10px;background:var(--tint)}
+.out .big{font-family:var(--f-display);font-size:1.45rem;line-height:1.25}
+.out .lbl{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.out.warn{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.out.good .big{color:var(--good)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.btn{min-height:44px;padding:9px 18px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.tag.her{color:var(--her)} .tag.him{color:var(--him)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+
+/* listes et tableaux */
+.ev{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev b{font-weight:600}
+.ev .when{color:var(--muted);font-variant-numeric:tabular-nums}
+.chip{font-size:.8rem;font-weight:600;color:var(--accent)}
+.chip.past{color:var(--muted)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+thead th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td{font-weight:600}
+tr.now{background:var(--tint)}
+td.num,th.num{text-align:right}
+details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+ul.check{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+
+/* qibla */
+.qibla{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.compass{width:min(100%,200px);flex:none}
+.compass .ring{fill:var(--surface);stroke:var(--line);stroke-width:2}
+.compass .tick{stroke:var(--line);stroke-width:2}
+.compass text{fill:var(--muted);font:600 12px var(--f-body);text-anchor:middle}
+.compass .needle{fill:var(--brass)}
+.compass .tail{fill:var(--line)}
+.compass .hub{fill:var(--ink)}
+
+/* tasbih */
+.tasbih{position:relative;width:min(78vw,260px);aspect-ratio:1;margin-inline:auto}
+.tasbih svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.tasbih .bg{fill:none;stroke:var(--line);stroke-width:8}
+.tasbih .fg{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round}
+.tap{position:absolute;inset:11%;border-radius:50%;border:0;background:var(--tint);color:var(--ink);cursor:pointer;display:grid;place-content:center;gap:2px;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tap:active{background:var(--accent);color:var(--accent-ink)}
+.tap .n{font-family:var(--f-display);font-size:3.2rem;line-height:1}
+.tap .t{font-size:.85rem;color:var(--muted)}
+.tap:active .t{color:var(--accent-ink)}
+.dhikr{display:flex;flex-wrap:wrap;gap:8px}
+.dhikr button{flex:1 1 150px;display:grid;gap:0;text-align:start;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.dhikr button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+.dhikr .ar{font-size:1.25rem}
+.dhikr small{color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <a class="brand" href="/" aria-label="Taqwim, accueil"><img src="/logo.svg" width="40" height="40" alt=""><span data-ed="69f32ef0dbdf">Taqwim</span></a>
+    <span data-ed="c3d7eb6736b1" class="eyebrow">Aujourd'hui · calendrier Umm al-Qura</span>
+    <h1 class="hdate" id="tH">…</h1>
+    <div class="ar" id="tAr" lang="ar" dir="rtl"></div>
+    <div class="gdate" id="tG"></div>
+    <div class="next" id="nextBox">
+      <span data-ed="1b75ac9fa7d3" class="muted">Prochaine prière</span>
+      <strong id="nxName">—</strong>
+      <span class="cd" id="nxCd"></span>
+      <span class="muted" id="nxCity"></span>
+    </div>
+  </header>
+
+  <section class="bar" aria-label="Lieu et méthode de calcul">
+    <label class="f grow" for="city">Ville<select id="city"></select></label>
+    <label class="f" for="method">Méthode de calcul<select id="method"></select></label>
+    <label class="f" for="asr">Asr<select id="asr"><option value="1">Standard (chaféite, malikite, hanbalite)</option><option value="2">Hanafite</option></select></label>
+  </section>
+  <section class="bar" id="custom" hidden>
+    <label class="f" for="lat">Latitude (°)<input id="lat" type="number" step="0.0001" min="-66" max="66"></label>
+    <label class="f" for="lon">Longitude (°)<input id="lon" type="number" step="0.0001" min="-180" max="180"></label>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Services">
+    <button class="tab" role="tab" data-tab="dates" aria-controls="p-dates">Dates</button>
+    <button class="tab" role="tab" data-tab="prayer" aria-controls="p-prayer">Prières</button>
+    <button class="tab" role="tab" data-tab="ramadan" aria-controls="p-ramadan">Ramadan et fêtes</button>
+    <a class="tab tabl" href="/histoires/">📖 Histoires</a>
+    <a class="tab tabl" href="/guides/">🕌 Guides : prière, ghusl, règles</a>
+    <a class="tab tabl" href="/outils/">🧮 Outils : succession, zakat, qada</a>
+    <a class="tab tabl" href="/outils/soutenir/">💚 Soutenir</a>
+    <button class="tab" role="tab" data-tab="fast" aria-controls="p-fast">Jeûne</button>
+    <button class="tab" role="tab" data-tab="zakat" aria-controls="p-zakat">Zakat</button>
+    <button class="tab" role="tab" data-tab="tasbih" aria-controls="p-tasbih">Tasbih</button>
+    <button class="tab" role="tab" data-tab="family" aria-controls="p-family">Famille</button>
+    <button class="tab her" role="tab" data-tab="her" aria-controls="p-her"><span class="dot"></span>Pour elle</button>
+    <button class="tab him" role="tab" data-tab="him" aria-controls="p-him"><span class="dot"></span>Pour lui</button>
+  </nav>
+  <aside class="ad" id="ad-mid" hidden aria-label="Publicité"><small data-ed="7e96ac100328">Publicité</small><div class="ad-body"></div></aside>
+
+  <!-- DATES -->
+  <section id="p-dates" class="panel" role="tabpanel" hidden>
+    <h2 data-ed="b0d0ffa52b1f">Convertisseur de dates</h2>
+    <div class="two">
+      <div class="box">
+        <h3 data-ed="82b3f19c4c6d">Grégorien vers hégirien</h3>
+        <label class="f" for="gIn">Date grégorienne<input type="date" id="gIn"></label>
+        <div class="out" id="gOut" aria-live="polite"></div>
+      </div>
+      <div class="box">
+        <h3 data-ed="6716876091a5">Hégirien vers grégorien</h3>
+        <div class="row3">
+          <label class="f" for="hD">Jour<input type="number" id="hD" min="1" max="30" inputmode="numeric"></label>
+          <label class="f" for="hM">Mois<select id="hM"></select></label>
+          <label class="f" for="hY">Année<input type="number" id="hY" min="1300" max="1600" inputmode="numeric"></label>
+        </div>
+        <div class="out" id="hOut" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="btns"><button class="btn ghost" id="btnToday" type="button">Revenir à aujourd'hui</button></div>
+    <p data-ed="91f4dcd1324e" class="note">Calendrier Umm al-Qura (Arabie saoudite), valable de 1300 à 1600 H. Beaucoup de pays commencent le mois à l'observation de la lune : un écart d'un jour est possible selon votre pays. Confirmez la veille du Ramadan et des deux Aïd auprès de l'autorité religieuse locale.</p>
+  </section>
+
+  <!-- PRIERES -->
+  <section id="p-prayer" class="panel" role="tabpanel" hidden>
+    <h2 data-ed="204b9bdb769d">Heures de prière</h2>
+    <div class="bar" style="margin:0">
+      <label class="f" for="pDate">Date<input type="date" id="pDate"></label>
+      <div class="btns" style="align-self:end"><button class="btn ghost" id="pToday" type="button">Aujourd'hui</button></div>
+    </div>
+    <p class="note" id="pNote"></p>
+    <div class="tw"><table id="pTable"></table></div>
+    <div class="box">
+      <h3 data-ed="9d692c8606d8">Direction de la Qibla</h3>
+      <div class="qibla">
+        <svg class="compass" viewBox="0 0 200 200" role="img" aria-label="Boussole de la Qibla">
+          <circle class="ring" cx="100" cy="100" r="92"/>
+          <line class="tick" x1="100" y1="8" x2="100" y2="22"/><line class="tick" x1="100" y1="178" x2="100" y2="192"/>
+          <line class="tick" x1="8" y1="100" x2="22" y2="100"/><line class="tick" x1="178" y1="100" x2="192" y2="100"/>
+          <text x="100" y="40">N</text><text x="100" y="168">S</text><text x="30" y="104">O</text><text x="170" y="104">E</text>
+          <g id="needle">
+            <polygon class="needle" points="100,34 109,100 91,100"/>
+            <polygon class="tail" points="100,166 109,100 91,100"/>
+          </g>
+          <circle class="hub" cx="100" cy="100" r="6"/>
+        </svg>
+        <div class="out" style="flex:1 1 200px">
+          <span data-ed="df2d48d32f62" class="lbl">Depuis la ville choisie</span>
+          <span class="big" id="qDeg"></span>
+          <span id="qTxt"></span>
+          <span class="muted" id="qDist"></span>
+        </div>
+      </div>
+      <p data-ed="19d42f8ffad4" class="note">Le haut de la boussole est le nord. L'angle se compte depuis le nord, dans le sens des aiguilles d'une montre. Vérifiez avec la boussole de votre téléphone.</p>
+    </div>
+  </section>
+
+  <!-- RAMADAN -->
+  <section id="p-ramadan" class="panel" role="tabpanel" hidden>
+    <h2 data-ed="eb35aae48af3">Ramadan et fêtes</h2>
+    <label class="f" for="rYear" style="max-width:320px">Année hégirienne<select id="rYear"></select></label>
+    <div class="tiles" id="rTiles"></div>
+    <div id="rEvents"></div>
+    <details>
+      <summary id="rSum">Horaires du jeûne</summary>
+      <div class="tw"><table id="rTable"></table></div>
+    </details>
+    <p data-ed="14867a980895" class="note">Dates selon Umm al-Qura. La nuit de Laylat al-Qadr commence au coucher du soleil la veille de la date affichée. Le jeûne commence à Fajr et se termine à Maghrib.</p>
+  </section>
+
+  <!-- JEUNE -->
+  <section id="p-fast" class="panel" role="tabpanel" hidden>
+    <h2 data-ed="2558eabed50b">Jeûne</h2>
+    <div class="box">
+      <h3 data-ed="51c42e51599f">Prochains jeûnes surérogatoires</h3>
+      <div id="fList"></div>
+      <p data-ed="792623ffb04c" class="note">Jeûne interdit : Aïd al-Fitr, Aïd al-Adha et les jours de Tachriq (11 à 13 Dhou al-hijja).</p>
+    </div>
+    <div class="box">
+      <h3 data-ed="2bcc01d0d956">Rattrapage des jours de Ramadan</h3>
+      <div class="row2">
+        <label class="f" for="qMissed">Jours à rattraper en tout<input type="number" id="qMissed" min="0" max="365" inputmode="numeric"></label>
+        <label class="f" for="qDone">Jours déjà rattrapés<input type="number" id="qDone" min="0" max="365" inputmode="numeric"></label>
+      </div>
+      <div class="btns">
+        <button class="btn" id="qPlus" type="button">J'ai jeûné un jour de plus</button>
+        <button class="btn ghost" id="qMinus" type="button">Annuler un jour</button>
+      </div>
+      <div class="out" id="qOut" aria-live="polite"></div>
+      <p data-ed="f714c6213e64" class="note">Les valeurs de départ sont un exemple, remplacez-les par les vôtres. Le rattrapage se fait avant le Ramadan suivant, Cha'ban est la dernière occasion.</p>
+    </div>
+  </section>
+
+  <!-- ZAKAT -->
+  <section id="p-zakat" class="panel" role="tabpanel" hidden>
+    <h2 data-ed="cbc0b2e91e4f">Zakat</h2>
+    <div class="box">
+      <h3 data-ed="8ad3e2369368">Zakat al-mal</h3>
+      <div class="row2">
+        <label class="f" for="zCur">Devise
+          <select id="zCur">
+            <option value="XOF">Franc CFA (XOF)</option><option value="EUR">Euro (EUR)</option><option value="USD">Dollar US (USD)</option>
+            <option value="GBP">Livre sterling (GBP)</option><option value="CAD">Dollar canadien (CAD)</option><option value="MAD">Dirham marocain (MAD)</option>
+            <option value="DZD">Dinar algérien (DZD)</option><option value="TND">Dinar tunisien (TND)</option><option value="SAR">Riyal saoudien (SAR)</option>
+          </select></label>
+        <label class="f" for="zGold">Prix de l'or, par gramme<input type="number" id="zGold" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <div class="row2">
+        <label class="f" for="zCash">Épargne et liquidités<input type="number" id="zCash" min="0" step="any" inputmode="decimal"></label>
+        <label class="f" for="zGrams">Or possédé, en grammes<input type="number" id="zGrams" min="0" step="any" inputmode="decimal"></label>
+        <label class="f" for="zStock">Marchandises de commerce<input type="number" id="zStock" min="0" step="any" inputmode="decimal"></label>
+        <label class="f" for="zRecv">Créances sûres<input type="number" id="zRecv" min="0" step="any" inputmode="decimal"></label>
+        <label class="f" for="zDebt">Dettes à payer maintenant<input type="number" id="zDebt" min="0" step="any" inputmode="decimal"></label>
+        <label class="f" for="zSince">Nisab atteint le<input type="date" id="zSince"></label>
+      </div>
+      <div class="out" id="zOut" aria-live="polite"></div>
+      <p data-ed="bb93a252d5b4" class="note">Le prix de l'or est une valeur d'exemple, remplacez-le par le cours du jour dans votre devise. Le nisab est de 85 g d'or. La zakat est de 2,5 % et se paie après une année hégirienne complète au-dessus du nisab. Certains savants retiennent le nisab de l'argent (595 g), plus bas.</p>
+    </div>
+    <div class="box">
+      <h3 data-ed="bfbb7e6e515d">Zakat al-fitr</h3>
+      <div class="row2">
+        <label class="f" for="fPers">Nombre de personnes<input type="number" id="fPers" min="1" max="100" inputmode="numeric"></label>
+        <label class="f" for="fKg">Kilos par personne<input type="number" id="fKg" min="1" step="0.1" inputmode="decimal"></label>
+        <label class="f" for="fPrice">Prix du kilo de denrée de base<input type="number" id="fPrice" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <div class="out" id="fOut" aria-live="polite"></div>
+      <p data-ed="c40793c1cf38" class="note">Une mesure (sa') de la denrée de base du pays, environ 2,5 à 3 kg selon les avis. À verser avant la prière de l'Aïd al-Fitr.</p>
+    </div>
+  </section>
+
+  <!-- TASBIH -->
+  <section id="p-tasbih" class="panel" role="tabpanel" hidden>
+    <h2 data-ed="868b6a682df4">Tasbih</h2>
+    <div class="tasbih">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="45"/><circle class="fg" id="ring" cx="50" cy="50" r="45" stroke-dasharray="282.74" stroke-dashoffset="282.74"/></svg>
+      <button class="tap" id="tap" type="button" aria-label="Compter un"><span class="n" id="tN">0</span><span class="t" id="tT">sur 33</span></button>
+    </div>
+    <div class="out" style="text-align:center">
+      <span class="ar" id="tDh" lang="ar" dir="rtl" style="font-size:1.8rem"></span>
+      <span id="tRounds" class="muted"></span>
+    </div>
+    <div class="dhikr" id="dhikr"></div>
+    <div class="btns" style="justify-content:center"><button class="btn ghost" id="tReset" type="button">Remettre à zéro</button></div>
+  </section>
+
+  <!-- FAMILLE -->
+  <section id="p-family" class="panel" role="tabpanel" hidden>
+    <h2 data-ed="8a967b08d5aa">Aqiqah pour un nouveau-né</h2>
+    <div class="row2">
+      <label class="f" for="aDate">Date de naissance<input type="date" id="aDate"></label>
+      <label class="f" for="aSex">L'enfant est<select id="aSex"><option value="m">Un garçon</option><option value="f">Une fille</option></select></label>
+    </div>
+    <div class="out" id="aOut" aria-live="polite"></div>
+    <p data-ed="09e8e01b483e" class="note">Le jour de la naissance compte comme premier jour. L'aqiqah se fait de préférence le 7e jour, à défaut le 14e ou le 21e. C'est aussi le jour du nom et du rasage de la tête, avec une aumône du poids des cheveux en argent. Un garçon : deux têtes de petit bétail. Une fille : une tête.</p>
+  </section>
+
+  <!-- ELLE -->
+  <section id="p-her" class="panel" role="tabpanel" hidden>
+    <div class="head"><h2 data-ed="b2bb5ae1684c">Pour elle</h2><span data-ed="10cc45379580" class="tag her">Cycle, idda, nifas</span></div>
+    <div class="box">
+      <h3 data-ed="0298f5fbe7d7">Suivi du cycle</h3>
+      <div class="row2">
+        <label class="f" for="cStart">Début des dernières règles<input type="date" id="cStart"></label>
+        <label class="f" for="cLen">Durée du cycle, en jours<input type="number" id="cLen" min="21" max="40" inputmode="numeric"></label>
+        <label class="f" for="cPer">Durée des règles, en jours<input type="number" id="cPer" min="1" max="15" inputmode="numeric"></label>
+      </div>
+      <div class="out" id="cOut" aria-live="polite"></div>
+      <p data-ed="38a57fd3eadb" class="note">Estimation à partir de vos habitudes. La date de départ est un exemple, remplacez-la. Pendant les règles, la prière et le jeûne ne sont pas accomplis. Les prières ne se rattrapent pas, les jours de jeûne de Ramadan se rattrapent (voir l'onglet Jeûne). Le ghusl se fait à la fin des règles. Pour un saignement irrégulier, demandez à une savante ou à un médecin.</p>
+    </div>
+    <div class="box">
+      <h3 data-ed="1e70a677f012">Nifas (après l'accouchement)</h3>
+      <label class="f" for="nDate" style="max-width:320px">Date d'accouchement<input type="date" id="nDate"></label>
+      <div class="out" id="nOut" aria-live="polite"></div>
+      <p data-ed="4be42fff27ab" class="note">Le nifas se termine dès que le saignement s'arrête, avec le ghusl, et au plus tard au bout de 40 jours.</p>
+    </div>
+    <div class="box">
+      <h3 data-ed="26de85698cb5">Idda</h3>
+      <div class="row2">
+        <label class="f" for="iType">Cas<select id="iType">
+          <option value="w">Veuvage (4 mois et 10 jours)</option>
+          <option value="n">Pas de règles (3 mois lunaires)</option>
+          <option value="p">Femme enceinte</option></select></label>
+        <label class="f" for="iDate">Date du décès ou de la séparation<input type="date" id="iDate"></label>
+      </div>
+      <div class="out" id="iOut" aria-live="polite"></div>
+      <p data-ed="849d2a9aaaf7" class="note">Calcul indicatif en mois lunaires. Pour un divorce avec règles, l'idda compte trois cycles et ne se calcule pas à l'avance. Demandez conseil à un savant pour votre situation.</p>
+    </div>
+  </section>
+
+  <!-- LUI -->
+  <section id="p-him" class="panel" role="tabpanel" hidden>
+    <div class="head"><h2 data-ed="838ba1d32adc">Pour lui</h2><span data-ed="52f0e09c67c5" class="tag him">Jumu'a, voyage</span></div>
+    <div class="box">
+      <h3 data-ed="ea7d8e5f9598">Prochaine prière du vendredi</h3>
+      <div class="out" id="jOut" aria-live="polite"></div>
+      <ul class="check">
+        <li data-ed="831199ba1410">Ghusl, vêtements propres, parfum et siwak</li>
+        <li data-ed="9986bf1e66e8">Partir tôt à la mosquée</li>
+        <li data-ed="b6e683c7ef7d">Lire la sourate Al-Kahf</li>
+        <li data-ed="573852ef1e4f">Multiplier les salawat sur le Prophète</li>
+        <li data-ed="b5f92bebfc92">Invoquer Allah avant Maghrib, à l'heure d'exaucement du vendredi</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 data-ed="36185217bacb">Voyage et raccourcissement de la prière</h3>
+      <label class="f" for="vKm" style="max-width:320px">Distance du trajet, en km<input type="number" id="vKm" min="0" inputmode="numeric"></label>
+      <div class="out" id="vOut" aria-live="polite"></div>
+      <p data-ed="4d5b57d3ffa4" class="note">La plupart des savants retiennent environ 80 km pour le raccourcissement (qasr) de Dhuhr, Asr et Isha en deux rak'at. Les avis diffèrent sur la durée du séjour et la distance exacte selon les écoles.</p>
+    </div>
+  </section>
+
+  <aside class="ad" id="ad-bottom" hidden aria-label="Publicité"><small data-ed="7e96ac100328">Publicité</small><div class="ad-body"></div></aside>
+  <section class="discover" aria-labelledby="discoverH">
+    <h2 data-ed="d6b2a256cdb7" id="discoverH">À lire et à découvrir</h2>
+    <p data-ed="1ea10b14c4d8" class="discover-lead">Taqwim ne se limite pas aux dates : des guides détaillés, des outils de calcul et des récits, écrits en français et sourcés (Coran et hadiths authentiques). <a href="/methode-editoriale/">Notre méthode éditoriale</a>.</p>
+    <ul class="discover-grid">
+      <li data-ed="5cbbd7d436ac"><a href="/guides/piliers-islam/"><b>Les cinq piliers de l'islam</b><span>Shahada, prière, zakat, jeûne et Hajj expliqués simplement.</span></a></li>
+      <li data-ed="fa2e73f0e4a6"><a href="/guides/jeune-ramadan/"><b>Le jeûne du Ramadan</b><span>Règles, ce qui annule le jeûne, dispenses et rattrapage.</span></a></li>
+      <li data-ed="77176ed7888c"><a href="/guides/priere/"><b>Comment faire la prière</b><span>Les gestes, les invocations et les avis des quatre écoles.</span></a></li>
+      <li data-ed="cfcb8bdfabf1"><a href="/guides/tabaski-udhiya/"><b>La Tabaski (Aïd al-adha)</b><span>Le sacrifice, ses conditions et le partage de la viande.</span></a></li>
+      <li data-ed="2afd232cd39a"><a href="/guides/calendrier-hegirien/"><b>Le calendrier hégirien</b><span>Les 12 mois, le début des mois et les fêtes, dont Magal et Gamou.</span></a></li>
+      <li data-ed="bc11f3be703c"><a href="/outils/succession/"><b>Calculateur de succession</b><span>Le partage de l'héritage selon le Coran, avec les cas particuliers.</span></a></li>
+      <li data-ed="cde486d6986d"><a href="/histoires/"><b>Histoires des 25 prophètes</b><span>De la création du monde jusqu'au sceau des prophètes ﷺ.</span></a></li>
+      <li data-ed="b6e9837fc32c"><a href="/guides/laylat-al-qadr/"><b>La nuit du destin</b><span>Comment la rechercher dans les dix dernières nuits.</span></a></li>
+    </ul>
+  </section>
+  <footer class="foot">
+    <p data-ed="c5656ae703a9"><strong>Taqwim</strong> · Les dates suivent le calendrier Umm al-Qura. Les horaires de prière sont calculés et peuvent différer de quelques minutes de ceux de votre mosquée : en cas de doute, référez-vous à elle.</p>
+    <p><a data-ed="9c9b3d14ec2c" href="/histoires/">Histoires des prophètes</a> · <a data-ed="fa951055e7ff" href="/guides/">Guides pratiques</a> · <a data-ed="e1fe47dbacbc" href="/outils/">Outils</a> · <a data-ed="fffda12ce594" href="/outils/soutenir/">Soutenir Taqwim</a> · <a data-ed="5345add5aa49" href="/a-propos/">À propos</a> · <a data-ed="b37456c4530b" href="/contact/">Contact</a> · <a data-ed="5dea6612b5f0" href="/methode-editoriale/">Méthode éditoriale</a> · <a data-ed="5506eb6161a0" href="/conditions/">Conditions</a> · <a data-ed="893146766d12" href="/confidentialite.html">Confidentialité</a> · <button class="linkbtn" id="adPrefs" type="button">Choix des publicités</button></p>
+  </footer>
+</div>
+<div class="consent" id="consent" role="dialog" aria-label="Publicités" hidden>
+  <p data-ed="1accc3bccb45">Taqwim est gratuit et financé par la publicité. Les annonces peuvent utiliser des cookies. Acceptez-vous leur affichage ? Vos réglages restent sur votre appareil dans tous les cas.</p>
+  <div class="btns"><button class="btn" id="adYes" type="button">Accepter</button><button class="btn ghost" id="adNo" type="button">Refuser</button></div>
+</div>
+
+<script>
+/*CORE*/
+const MS=864e5;
+const H_FR=["Muharram","Safar","Rabi' al-awwal","Rabi' ath-thani","Joumada al-oula","Joumada ath-thania","Rajab","Cha'ban","Ramadan","Chawwal","Dhou al-qi'da","Dhou al-hijja"];
+const H_AR=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+const mk=(y,m,d)=>new Date(Date.UTC(y,m-1,d,12));
+const addD=(d,n)=>new Date(d.getTime()+n*MS);
+const diffD=(a,b)=>Math.round((a-b)/MS);
+const isoOf=d=>d.toISOString().slice(0,10);
+const parseISO=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?mk(+m[1],+m[2],+m[3]):null};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fG=(d,o)=>cap(d.toLocaleDateString("fr-FR",Object.assign({weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"},o||{})));
+const fH=h=>h.d+" "+H_FR[h.m-1]+" "+h.y+" H";
+const localToday=()=>{const n=new Date();return mk(n.getFullYear(),n.getMonth()+1,n.getDate())};
+
+const mkHF=c=>new Intl.DateTimeFormat("en-u-ca-"+c+"-nu-latn",{day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"});
+let HF;try{HF=mkHF("islamic-umalqura")}catch(e){HF=mkHF("islamic-civil")}
+function toH(d){const o={};HF.formatToParts(d).forEach(x=>o[x.type]=x.value);return{y:+o.year,m:+o.month,d:+o.day}}
+function fromH(y,m,d){
+  const est=d+Math.ceil(29.5*(m-1))+(y-1)*354+Math.floor((3+11*y)/30)-492149;
+  for(const k of [0,-1,1,-2,2,-3,3,-4,4]){
+    const t=new Date((est+k)*MS+12*36e5),h=toH(t);
+    if(h.y===y&&h.m===m&&h.d===d)return t;
+  }
+  return null;
+}
+function addHMonths(date,n){
+  const h=toH(date);let m=h.m+n;const y=h.y+Math.floor((m-1)/12);m=((m-1)%12)+1;
+  for(let d=h.d;d>=28;d--){const g=fromH(y,m,d);if(g)return g}
+  return null;
+}
+
+/* heures de prière : algorithme astronomique classique (angles du soleil) */
+const rad=Math.PI/180;
+const sin=a=>Math.sin(a*rad),cos=a=>Math.cos(a*rad),tan=a=>Math.tan(a*rad);
+const asin=x=>Math.asin(x)/rad,acos=x=>Math.acos(x)/rad,atan2=(y,x)=>Math.atan2(y,x)/rad,acot=x=>Math.atan(1/x)/rad;
+const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
+function sunPos(jd){
+  const D=jd-2451545.0,g=fix(357.529+0.98560028*D,360),q=fix(280.459+0.98564736*D,360);
+  const L=fix(q+1.915*sin(g)+0.020*sin(2*g),360),e=23.439-0.00000036*D;
+  const RA=fix(atan2(cos(e)*sin(L),cos(L))/15,24);
+  return{decl:asin(sin(e)*sin(L)),eqt:q/15-RA};
+}
+function calc(y,m,d,lat,lon,tz,P,af){
+  const jd=Date.UTC(y,m-1,d)/MS+2440587.5-lon/360;
+  const mid=t=>fix(12-sunPos(jd+t).eqt,24);
+  const ang=(a,t,ccw)=>{const dec=sunPos(jd+t).decl;const v=(-sin(a)-sin(dec)*sin(lat))/(cos(dec)*cos(lat));if(v<-1||v>1)return NaN;return mid(t)+(ccw?-1:1)*acos(v)/15};
+  const asrT=(f,t)=>{const dec=sunPos(jd+t).decl;return ang(-acot(f+tan(Math.abs(lat-dec))),t,false)};
+  const sh=tz-lon/15;
+  const mag=ang(0.833,18/24,false);
+  const isha=P.ishaMin?mag+P.ishaMin/60:ang(P.isha,18/24,false);
+  return{fajr:ang(P.fajr,5/24,true)+sh,sunrise:ang(0.833,6/24,true)+sh,dhuhr:mid(.5)+sh,asr:asrT(af,13/24)+sh,maghrib:mag+sh,isha:isha+sh};
+}
+const METHODS={
+  mwl:{n:"Ligue islamique mondiale",fajr:18,isha:17},
+  uoif:{n:"UOIF, France (12°)",fajr:12,isha:12},
+  uq:{n:"Umm al-Qura (La Mecque)",fajr:18.5,ishaMin:90},
+  egy:{n:"Autorité égyptienne",fajr:19.5,isha:17.5},
+  kar:{n:"Karachi",fajr:18,isha:18},
+  isna:{n:"ISNA (Amérique du Nord)",fajr:15,isha:15},
+  mar:{n:"Maroc (Habous)",fajr:19,isha:17}
+};
+const CITIES=[
+  {n:"Dakar",lat:14.7167,lon:-17.4677,tz:"Africa/Dakar"},{n:"Touba",lat:14.85,lon:-15.88,tz:"Africa/Dakar"},
+  {n:"Saint-Louis",lat:16.0179,lon:-16.4896,tz:"Africa/Dakar"},{n:"Bamako",lat:12.6392,lon:-8.0029,tz:"Africa/Bamako"},
+  {n:"Abidjan",lat:5.36,lon:-4.0083,tz:"Africa/Abidjan"},{n:"Conakry",lat:9.6412,lon:-13.5784,tz:"Africa/Conakry"},
+  {n:"Nouakchott",lat:18.0735,lon:-15.9582,tz:"Africa/Nouakchott"},{n:"Niamey",lat:13.5116,lon:2.1254,tz:"Africa/Niamey"},
+  {n:"Ouagadougou",lat:12.3714,lon:-1.5197,tz:"Africa/Ouagadougou"},{n:"Libreville",lat:0.4162,lon:9.4673,tz:"Africa/Libreville"},
+  {n:"Douala",lat:4.0511,lon:9.7679,tz:"Africa/Douala"},{n:"Alger",lat:36.7538,lon:3.0588,tz:"Africa/Algiers"},
+  {n:"Tunis",lat:36.8065,lon:10.1815,tz:"Africa/Tunis"},{n:"Casablanca",lat:33.5731,lon:-7.5898,tz:"Africa/Casablanca"},
+  {n:"Le Caire",lat:30.0444,lon:31.2357,tz:"Africa/Cairo"},{n:"Paris",lat:48.8566,lon:2.3522,tz:"Europe/Paris"},
+  {n:"Marseille",lat:43.2965,lon:5.3698,tz:"Europe/Paris"},{n:"Lyon",lat:45.764,lon:4.8357,tz:"Europe/Paris"},
+  {n:"Bruxelles",lat:50.8503,lon:4.3517,tz:"Europe/Brussels"},{n:"Londres",lat:51.5074,lon:-0.1278,tz:"Europe/London"},
+  {n:"Montréal",lat:45.5017,lon:-73.5673,tz:"America/Toronto"},{n:"New York",lat:40.7128,lon:-74.006,tz:"America/New_York"},
+  {n:"La Mecque",lat:21.3891,lon:39.8579,tz:"Asia/Riyadh"},{n:"Médine",lat:24.5247,lon:39.5692,tz:"Asia/Riyadh"},
+  {n:"Istanbul",lat:41.0082,lon:28.9784,tz:"Europe/Istanbul"},{n:"Dubaï",lat:25.2048,lon:55.2708,tz:"Asia/Dubai"},
+  {n:"Karachi",lat:24.8607,lon:67.0011,tz:"Asia/Karachi"},{n:"Jakarta",lat:-6.2088,lon:106.8456,tz:"Asia/Jakarta"}
+];
+function zonedParts(tz,t){
+  const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"});
+  const p={};f.formatToParts(t).forEach(x=>p[x.type]=x.value);return p;
+}
+function tzOff(tz,y,m,d){
+  const t=Date.UTC(y,m-1,d,12),p=zonedParts(tz,new Date(t));
+  return(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-t)/36e5;
+}
+function cityNow(tz){const p=zonedParts(tz,new Date());return{date:mk(+p.year,+p.month,+p.day),h:+p.hour+ +p.minute/60+ +p.second/3600}}
+const fT=h=>{if(!isFinite(h))return"—";const m=Math.round(fix(h,24)*60)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+function qibla(lat,lon){
+  const a=21.4225,b=39.8262,dl=b-lon;
+  const brg=fix(atan2(sin(dl)*cos(a),cos(lat)*sin(a)-sin(lat)*cos(a)*cos(dl)),360);
+  const h=sin((a-lat)/2)**2+cos(lat)*cos(a)*sin(dl/2)**2;
+  return{brg,km:2*6371*Math.asin(Math.sqrt(h))};
+}
+/*ENDCORE*/
+
+/* ---------- interface ---------- */
+const $=s=>document.querySelector(s);
+const store={
+  get(k,d){try{const v=localStorage.getItem("hj_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("hj_"+k,JSON.stringify(v))}catch(e){}}
+};
+const PR=[["fajr","Fajr","الفجر"],["sunrise","Chourouq (lever)","الشروق"],["dhuhr","Dhuhr","الظهر"],["asr","Asr","العصر"],["maghrib","Maghrib","المغرب"],["isha","Isha","العشاء"]];
+const S=Object.assign({city:0,method:"mwl",asr:"1",lat:14.7167,lon:-17.4677},store.get("s",{}));
+const arNum=n=>n.toLocaleString("ar-EG",{useGrouping:false});
+const rel=n=>n===0?"aujourd'hui":n===1?"demain":n>1?"dans "+n+" jours":n===-1?"hier":"il y a "+(-n)+" jours";
+const money=(n,c)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:c,maximumFractionDigits:0}).format(n);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+
+function place(){
+  if(+S.city>=CITIES.length)return{n:"Position personnalisée",lat:+S.lat,lon:+S.lon,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"};
+  return CITIES[+S.city];
+}
+function times(date){
+  const p=place(),y=date.getUTCFullYear(),m=date.getUTCMonth()+1,d=date.getUTCDate();
+  return calc(y,m,d,p.lat,p.lon,tzOff(p.tz,y,m,d),METHODS[S.method],+S.asr);
+}
+function nextPrayer(){
+  const p=place(),n=cityNow(p.tz),t=times(n.date);
+  for(const x of PR){
+    if(x[0]==="sunrise")continue;
+    const v=fix(t[x[0]],24);
+    if(isFinite(v)&&v>n.h)return{name:x[1],secs:(v-n.h)*3600};
+  }
+  const v=fix(times(addD(n.date,1)).fajr,24);
+  return isFinite(v)?{name:"Fajr",secs:(v+24-n.h)*3600}:null;
+}
+
+/* bandeau */
+let shownDay="";
+function renderToday(){
+  const t=localToday(),h=toH(t);shownDay=isoOf(t);
+  $("#tH").textContent=fH(h);
+  $("#tAr").textContent=arNum(h.d)+" "+H_AR[h.m-1]+" "+arNum(h.y);
+  $("#tG").textContent=fG(t);
+}
+function tick(){
+  if(isoOf(localToday())!==shownDay)renderToday();
+  const nx=nextPrayer();
+  $("#nxCity").textContent="· "+place().n;
+  if(!nx){$("#nxName").textContent="—";$("#nxCd").textContent="";return}
+  const s=Math.max(0,Math.floor(nx.secs));
+  $("#nxName").textContent=nx.name;
+  $("#nxCd").textContent="dans "+Math.floor(s/3600)+" h "+String(Math.floor(s%3600/60)).padStart(2,"0")+" min "+String(s%60).padStart(2,"0")+" s";
+}
+
+/* dates */
+function renderG2H(){
+  const d=parseISO($("#gIn").value),o=$("#gOut");
+  if(!d){o.innerHTML='<span class="muted">Choisissez une date.</span>';return}
+  const h=toH(d);
+  if(h.y<1300||h.y>1600){o.className="out warn";o.textContent="Date hors de la plage prise en charge (1300 à 1600 H).";return}
+  o.className="out";
+  o.innerHTML='<span class="lbl">Date hégirienne</span><span class="big">'+fH(h)+'</span><span class="ar" lang="ar" dir="rtl">'+arNum(h.d)+" "+H_AR[h.m-1]+" "+arNum(h.y)+'</span><span class="muted">'+fG(d)+"</span>";
+}
+function renderH2G(){
+  const d=Math.floor(num("#hD")),m=+$("#hM").value,y=Math.floor(num("#hY")),o=$("#hOut");
+  if(!d||!y){o.className="out";o.innerHTML='<span class="muted">Saisissez le jour et l\'année.</span>';return}
+  if(y<1300||y>1600){o.className="out warn";o.textContent="Année hors de la plage prise en charge (1300 à 1600 H).";return}
+  const g=d>=1&&d<=30?fromH(y,m,d):null;
+  if(!g){o.className="out warn";o.textContent=d===30?H_FR[m-1]+" "+y+" compte 29 jours.":"Date hégirienne invalide.";return}
+  o.className="out";
+  o.innerHTML='<span class="lbl">Date grégorienne</span><span class="big">'+fG(g)+'</span><span class="muted">'+fH({d,m,y})+"</span>";
+}
+function setToday(){
+  const t=localToday(),h=toH(t);
+  $("#gIn").value=isoOf(t);$("#hD").value=h.d;$("#hM").value=h.m;$("#hY").value=h.y;
+  renderG2H();renderH2G();
+}
+
+/* prières */
+function renderPrayer(){
+  const p=place(),d=parseISO($("#pDate").value)||localToday(),t=times(d);
+  const n=cityNow(p.tz),isToday=isoOf(d)===isoOf(n.date);
+  const nx=isToday?nextPrayer():null;
+  const off=tzOff(p.tz,d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());
+  const offTxt="UTC"+(off<0?"−":"+")+Math.floor(Math.abs(off))+(Math.abs(off)%1?":"+String(Math.round(Math.abs(off)%1*60)).padStart(2,"0"):"");
+  $("#pNote").textContent=p.n+" · "+fG(d)+" · "+offTxt+" · "+METHODS[S.method].n;
+  let missing=false;
+  $("#pTable").innerHTML='<thead><tr><th>Prière</th><th class="num">Heure</th></tr></thead><tbody>'+PR.map(x=>{
+    if(!isFinite(t[x[0]]))missing=true;
+    return'<tr class="'+(nx&&x[1]===nx.name?"now":"")+'"><th scope="row">'+x[1]+'<span class="ar sm" lang="ar" dir="rtl">'+x[2]+'</span></th><td class="num">'+fT(t[x[0]])+"</td></tr>";
+  }).join("")+"</tbody>";
+  if(missing)$("#pNote").textContent+=" · Aux latitudes élevées, Fajr ou Isha peuvent ne pas exister ce jour.";
+  const q=qibla(p.lat,p.lon),pts=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+  $("#needle").setAttribute("transform","rotate("+q.brg.toFixed(1)+" 100 100)");
+  $("#qDeg").textContent=Math.round(q.brg)+"° "+pts[Math.round(q.brg/22.5)%16];
+  $("#qTxt").textContent="Direction de la Kaaba depuis "+p.n+".";
+  $("#qDist").textContent="Distance : environ "+Math.round(q.km).toLocaleString("fr-FR")+" km.";
+}
+
+/* ramadan et fêtes */
+const EVT=[[1,1,"Nouvel an hégirien"],[1,10,"Achoura"],[3,12,"Mawlid, naissance du Prophète"],[7,27,"Isra et Mi'raj"],[8,15,"Nuit de la mi-Cha'ban"],[9,1,"Début du Ramadan"],[9,27,"Laylat al-Qadr, nuit probable du 26 au 27"],[10,1,"Aïd al-Fitr"],[12,9,"Jour d'Arafat"],[12,10,"Aïd al-Adha"]];
+function ramadanOf(hy){const s=fromH(hy,9,1),e=fromH(hy,10,1);return{start:s,eid:e,len:diffD(e,s)}}
+function renderRamadan(){
+  const hy=+$("#rYear").value,r=ramadanOf(hy),t=localToday(),dd=diffD(r.start,t);
+  const status=dd>0?rel(dd):(diffD(t,r.start)<r.len?"En cours, jour "+(diffD(t,r.start)+1):"Terminé");
+  $("#rTiles").innerHTML=[["Premier jour",fG(r.start,{year:undefined})],["Dernier jour de jeûne",fG(addD(r.eid,-1),{year:undefined})],["Durée",r.len+" jours"],["Statut",status]]
+    .map(x=>'<div class="out"><span class="lbl">'+x[0]+'</span><span class="big" style="font-size:1.15rem">'+x[1]+"</span></div>").join("");
+  $("#rEvents").innerHTML="<h3 style='margin-bottom:4px'>Dates de l'année "+hy+" H</h3>"+EVT.map(e=>{
+    const g=fromH(hy+(e[0]===12&&false?0:0),e[0],e[1]);if(!g)return"";
+    const n=diffD(g,t);
+    return'<div class="ev"><b>'+e[2]+'</b><span class="when">'+fG(g,{year:"numeric"})+' <span class="chip '+(n<0?"past":"")+'">'+rel(n)+"</span></span></div>";
+  }).join("");
+  $("#rSum").textContent="Horaires du jeûne à "+place().n+" : Fajr et Maghrib";
+  let rows="";
+  for(let i=0;i<r.len;i++){
+    const d=addD(r.start,i),tt=times(d),today=isoOf(d)===isoOf(t);
+    rows+='<tr class="'+(today?"now":"")+'"><td class="num">'+(i+1)+"</td><th scope='row'>"+fG(d,{weekday:"short",day:"numeric",month:"short",year:undefined})+'</th><td class="num">'+fT(tt.fajr)+'</td><td class="num">'+fT(tt.maghrib)+"</td></tr>";
+  }
+  $("#rTable").innerHTML='<thead><tr><th class="num">Jour</th><th>Date</th><th class="num">Fajr</th><th class="num">Maghrib</th></tr></thead><tbody>'+rows+"</tbody>";
+}
+
+/* jeûne */
+function renderFast(){
+  const t=localToday(),items=[];let cur=null;
+  for(let i=0;i<160;i++){
+    const d=addD(t,i),h=toH(d);let lab=null;
+    if(h.d>=13&&h.d<=15&&h.m!==9&&!(h.m===12&&h.d===13))lab="Jours blancs (13, 14, 15 du mois)";
+    else if(h.m===1&&(h.d===9||h.d===10))lab="Tasou'a et Achoura";
+    else if(h.m===12&&h.d===9)lab="Jour d'Arafat";
+    else if(h.m===10&&h.d>=2&&h.d<=7)lab="Six jours de Chawwal (à choisir)";
+    if(lab){if(cur&&cur.lab===lab&&diffD(d,cur.end)===1)cur.end=d;else{cur={lab,start:d,end:d};items.push(cur)}}
+  }
+  for(let i=0;i<8;i++){const d=addD(t,i),w=d.getUTCDay();if(w===1||w===4)items.push({lab:w===1?"Jeûne du lundi":"Jeûne du jeudi",start:d,end:d})}
+  items.sort((a,b)=>a.start-b.start);
+  $("#fList").innerHTML=items.slice(0,9).map(it=>{
+    const n=diffD(it.start,t),span=it.end>it.start?fG(it.start,{weekday:"short",year:undefined})+" au "+fG(it.end,{weekday:"short",year:undefined}):fG(it.start,{year:undefined});
+    return'<div class="ev"><b>'+it.lab+'</b><span class="when">'+span+' <span class="chip">'+rel(n)+"</span></span></div>";
+  }).join("");
+  renderQada();
+}
+function renderQada(){
+  const missed=Math.max(0,Math.floor(num("#qMissed"))),done=Math.max(0,Math.floor(num("#qDone")));
+  store.set("q",{missed,done});
+  const left=Math.max(0,missed-done),t=localToday(),h=toH(t);
+  let r=ramadanOf(h.y);if(diffD(r.start,t)<=0)r=ramadanOf(h.y+1);
+  const days=diffD(r.start,t),o=$("#qOut");
+  if(left===0){o.className="out good";o.innerHTML='<span class="big">Tout est rattrapé</span><span class="muted">Qu\'Allah accepte votre jeûne.</span>';return}
+  const weeks=days/7,per=Math.ceil(left/Math.max(weeks,1/7)*10)/10;
+  o.className="out"+(left>days?" warn":"");
+  o.innerHTML='<span class="lbl">Reste à rattraper</span><span class="big">'+left+" jour"+(left>1?"s":"")+'</span><span>Prochain Ramadan : '+fG(r.start,{weekday:undefined})+" ("+rel(days)+").</span><span>"+(left>days?"Il reste moins de jours que de jeûnes à rattraper : jeûnez chaque jour possible.":"Rythme conseillé : environ "+(per%1?per.toFixed(1).replace(".",","):per)+" jour(s) par semaine.")+"</span>";
+}
+
+/* zakat */
+const GOLD={XOF:75000,EUR:115,USD:130,GBP:100,MAD:1250,DZD:17000,TND:400,CAD:180,SAR:490};
+function renderZakat(){
+  const cur=$("#zCur").value,gold=num("#zGold"),cash=num("#zCash"),grams=num("#zGrams"),stock=num("#zStock"),recv=num("#zRecv"),debt=num("#zDebt");
+  const nisab=85*gold,net=Math.max(0,cash+grams*gold+stock+recv-debt),o=$("#zOut");
+  store.set("z",{cur,gold,cash,grams,stock,recv,debt,since:$("#zSince").value});
+  if(!gold){o.className="out warn";o.textContent="Indiquez le prix de l'or par gramme.";}
+  else if(net>=nisab){
+    const since=parseISO($("#zSince").value);let due="";
+    if(since){const h=toH(since),g=fromH(h.y+1,h.m,h.d)||fromH(h.y+1,h.m,h.d-1);if(g)due="<span>Une année hégirienne complète se termine le "+fG(g)+".</span>"}
+    o.className="out good";
+    o.innerHTML='<span class="lbl">Zakat à verser</span><span class="big">'+money(net*0.025,cur)+'</span><span class="muted">Patrimoine net '+money(net,cur)+" · nisab "+money(nisab,cur)+"</span>"+due;
+  }else{
+    o.className="out";
+    o.innerHTML='<span class="lbl">Zakat à verser</span><span class="big">'+money(0,cur)+'</span><span class="muted">Patrimoine net '+money(net,cur)+" · nisab "+money(nisab,cur)+". Le nisab n'est pas atteint.</span>";
+  }
+  const pers=Math.floor(num("#fPers")),kg=num("#fKg"),price=num("#fPrice");
+  store.set("f",{pers,kg,price});
+  $("#fOut").innerHTML='<span class="lbl">Zakat al-fitr</span><span class="big">'+money(pers*kg*price,cur)+'</span><span class="muted">'+pers+" personne(s) × "+String(kg).replace(".",",")+" kg × "+money(price,cur)+" le kilo</span>";
+}
+
+/* tasbih */
+const DHIKR=[["Soubhan Allah","سبحان الله",33],["Al-hamdou lillah","الحمد لله",33],["Allahou akbar","الله أكبر",34],["La ilaha illa Allah","لا إله إلا الله",100],["Astaghfirou Allah","أستغفر الله",100],["Salawat sur le Prophète","اللهم صل على محمد",100]];
+const T=Object.assign({i:0,n:0,rounds:0},store.get("t",{}));
+function renderTasbih(){
+  const d=DHIKR[T.i],C=2*Math.PI*45;
+  $("#tN").textContent=T.n;$("#tT").textContent="sur "+d[2];
+  $("#ring").setAttribute("stroke-dashoffset",(C*(1-T.n/d[2])).toFixed(2));
+  $("#tDh").textContent=d[1];
+  $("#tRounds").textContent=T.rounds?T.rounds+" série"+(T.rounds>1?"s":"")+" terminée"+(T.rounds>1?"s":"")+" · "+(T.rounds*d[2]+T.n)+" au total":"Touchez le cercle pour compter";
+  document.querySelectorAll("#dhikr button").forEach((b,i)=>b.setAttribute("aria-pressed",i===T.i));
+  store.set("t",T);
+}
+function renderFamily(){
+  const d=parseISO($("#aDate").value),o=$("#aOut");
+  store.set("a",{date:$("#aDate").value,sex:$("#aSex").value});
+  if(!d){o.innerHTML='<span class="muted">Choisissez la date de naissance.</span>';return}
+  const row=(k,n)=>{const g=addD(d,n);return'<div class="ev"><b>'+k+'</b><span class="when">'+fG(g)+" · "+fH(toH(g))+"</span></div>"};
+  const animals=$("#aSex").value==="m"?"Deux têtes de petit bétail (mouton ou chèvre)":"Une tête de petit bétail (mouton ou chèvre)";
+  o.className="";
+  o.innerHTML=row("7e jour (recommandé)",6)+row("14e jour",13)+row("21e jour",20)+'<div class="ev"><b>À sacrifier</b><span class="when">'+animals+"</span></div>";
+}
+
+/* elle */
+function renderHer(){
+  const s=parseISO($("#cStart").value),cyc=Math.max(21,Math.floor(num("#cLen"))||28),per=Math.max(1,Math.floor(num("#cPer"))||6),o=$("#cOut"),t=localToday();
+  store.set("c",{start:$("#cStart").value,cyc,per});
+  if(!s){o.innerHTML='<span class="muted">Indiquez le début de vos dernières règles.</span>'}
+  else{
+    let status="";
+    for(let k=0;k<60;k++){const a=addD(s,k*cyc),n=diffD(t,a);if(n>=0&&n<per){status='<span class="big">Règles estimées en cours, jour '+(n+1)+" sur "+per+"</span>";break}if(n<0)break}
+    const next=[];for(let k=1;k<80&&next.length<3;k++){const a=addD(s,k*cyc);if(diffD(a,t)>0)next.push(a)}
+    o.innerHTML=(status||'<span class="lbl">Prochaines règles estimées</span>')+next.map(a=>'<div class="ev"><b>'+fG(a,{year:undefined})+'</b><span class="when">'+fH(toH(a))+' <span class="chip">'+rel(diffD(a,t))+"</span> · fin vers le "+fG(addD(a,per-1),{weekday:undefined,year:undefined})+"</span></div>").join("");
+  }
+  const n=parseISO($("#nDate").value),no=$("#nOut");
+  store.set("n",$("#nDate").value);
+  if(!n)no.innerHTML='<span class="muted">Indiquez la date d\'accouchement.</span>';
+  else{const g=addD(n,40);no.innerHTML='<span class="lbl">Fin maximale du nifas</span><span class="big">'+fG(g)+'</span><span class="muted">'+fH(toH(g))+" · "+rel(diffD(g,t))+"</span>"}
+  const ty=$("#iType").value,id=parseISO($("#iDate").value),io=$("#iOut");
+  store.set("i",{type:ty,date:$("#iDate").value});
+  if(ty==="p"){io.className="out";io.innerHTML='<span class="big">Jusqu\'à l\'accouchement</span><span class="muted">L\'idda de la femme enceinte prend fin à la naissance.</span>';return}
+  if(!id){io.className="out";io.innerHTML='<span class="muted">Indiquez la date.</span>';return}
+  const m=addHMonths(id,ty==="w"?4:3);
+  if(!m){io.className="out warn";io.textContent="Date hors de la plage prise en charge.";return}
+  const end=ty==="w"?addD(m,10):m;
+  io.className="out";
+  io.innerHTML='<span class="lbl">Fin estimée de l\'idda</span><span class="big">'+fG(end)+'</span><span class="muted">'+fH(toH(end))+" · "+rel(diffD(end,t))+"</span>";
+}
+
+/* lui */
+function renderHim(){
+  const p=place(),n=cityNow(p.tz);
+  let delta=(5-n.date.getUTCDay()+7)%7;
+  if(delta===0&&n.h>=fix(times(n.date).dhuhr,24))delta=7;
+  const d=addD(n.date,delta),tt=times(d);
+  $("#jOut").innerHTML='<span class="lbl">'+p.n+'</span><span class="big">'+fG(d)+'</span><span>Dhuhr à '+fT(tt.dhuhr)+" · la prière du vendredi a lieu à l'heure de Dhuhr, suivie de la khutba. Renseignez-vous sur l'horaire de votre mosquée.</span><span class='muted'>"+fH(toH(d))+" · "+rel(delta)+"</span>";
+  const km=num("#vKm"),o=$("#vOut");
+  store.set("v",km);
+  if(km>=80){o.className="out good";o.innerHTML='<span class="big">Raccourcissement permis</span><span>'+km+" km dépasse le seuil d'environ 80 km : Dhuhr, Asr et Isha peuvent se prier en deux rak'at, et se regrouper (Dhuhr avec Asr, Maghrib avec Isha).</span>"}
+  else{o.className="out";o.innerHTML='<span class="big">Prière complète</span><span>'+km+" km est sous le seuil d'environ 80 km : on prie normalement.</span>"}
+}
+
+/* démarrage */
+function refreshPlace(){renderPrayer();renderRamadan();renderHim();tick()}
+function init(){
+  $("#city").innerHTML=CITIES.map((c,i)=>'<option value="'+i+'">'+c.n+"</option>").join("")+'<option value="'+CITIES.length+'">Autre position (coordonnées)</option>';
+  $("#method").innerHTML=Object.keys(METHODS).map(k=>'<option value="'+k+'">'+METHODS[k].n+"</option>").join("");
+  $("#city").value=S.city;$("#method").value=S.method;$("#asr").value=S.asr;$("#lat").value=S.lat;$("#lon").value=S.lon;
+  $("#custom").hidden=+S.city<CITIES.length;
+  $("#hM").innerHTML=H_FR.map((m,i)=>'<option value="'+(i+1)+'">'+m+"</option>").join("");
+  const t=localToday(),hy=toH(t).y;
+  let start=hy;if(diffD(ramadanOf(hy).eid,t)<=0)start=hy+1;
+  let opts="";for(let y=hy;y<=hy+16;y++)opts+='<option value="'+y+'">'+y+" H · "+ramadanOf(y).start.getUTCFullYear()+"</option>";
+  $("#rYear").innerHTML=opts;$("#rYear").value=start;
+  $("#pDate").value=isoOf(t);
+  setToday();
+  const q=store.get("q",{missed:6,done:2});$("#qMissed").value=q.missed;$("#qDone").value=q.done;
+  const z=store.get("z",{cur:"XOF",gold:GOLD.XOF,cash:2500000,grams:0,stock:0,recv:0,debt:0,since:isoOf(addD(t,-120))});
+  $("#zCur").value=z.cur;$("#zGold").value=z.gold;$("#zCash").value=z.cash;$("#zGrams").value=z.grams;$("#zStock").value=z.stock;$("#zRecv").value=z.recv;$("#zDebt").value=z.debt;$("#zSince").value=z.since||"";
+  const f=store.get("f",{pers:4,kg:2.5,price:600});$("#fPers").value=f.pers;$("#fKg").value=f.kg;$("#fPrice").value=f.price;
+  const a=store.get("a",{date:isoOf(t),sex:"m"});$("#aDate").value=a.date;$("#aSex").value=a.sex;
+  const c=store.get("c",{start:isoOf(addD(t,-10)),cyc:28,per:6});$("#cStart").value=c.start;$("#cLen").value=c.cyc;$("#cPer").value=c.per;
+  $("#nDate").value=store.get("n",isoOf(addD(t,-12)));
+  const i=store.get("i",{type:"w",date:isoOf(addD(t,-20))});$("#iType").value=i.type;$("#iDate").value=i.date;
+  $("#vKm").value=store.get("v",120);
+  $("#dhikr").innerHTML=DHIKR.map((d,k)=>'<button type="button" data-k="'+k+'" aria-pressed="false"><span class="ar" lang="ar" dir="rtl">'+d[1]+"</span><small>"+d[0]+" · "+d[2]+"</small></button>").join("");
+  renderToday();renderPrayer();renderRamadan();renderFast();renderZakat();renderTasbih();renderFamily();renderHer();renderHim();tick();
+  setInterval(tick,1000);
+}
+
+function saveS(){store.set("s",S)}
+$("#city").addEventListener("change",e=>{S.city=+e.target.value;$("#custom").hidden=S.city<CITIES.length;saveS();refreshPlace()});
+$("#method").addEventListener("change",e=>{S.method=e.target.value;saveS();refreshPlace()});
+$("#asr").addEventListener("change",e=>{S.asr=e.target.value;saveS();refreshPlace()});
+["#lat","#lon"].forEach(id=>$(id).addEventListener("input",()=>{const la=parseFloat($("#lat").value),lo=parseFloat($("#lon").value);if(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=66&&Math.abs(lo)<=180){S.lat=la;S.lon=lo;saveS();refreshPlace()}}));
+["#gIn"].forEach(id=>$(id).addEventListener("input",renderG2H));
+["#hD","#hM","#hY"].forEach(id=>$(id).addEventListener("input",renderH2G));
+$("#btnToday").addEventListener("click",setToday);
+$("#pDate").addEventListener("input",renderPrayer);
+$("#pToday").addEventListener("click",()=>{$("#pDate").value=isoOf(localToday());renderPrayer()});
+$("#rYear").addEventListener("change",renderRamadan);
+["#qMissed","#qDone"].forEach(id=>$(id).addEventListener("input",renderQada));
+$("#qPlus").addEventListener("click",()=>{$("#qDone").value=Math.min(Math.floor(num("#qDone"))+1,Math.floor(num("#qMissed")));renderQada()});
+$("#qMinus").addEventListener("click",()=>{$("#qDone").value=Math.max(Math.floor(num("#qDone"))-1,0);renderQada()});
+$("#zCur").addEventListener("change",()=>{$("#zGold").value=GOLD[$("#zCur").value];renderZakat()});
+["#zGold","#zCash","#zGrams","#zStock","#zRecv","#zDebt","#zSince","#fPers","#fKg","#fPrice"].forEach(id=>$(id).addEventListener("input",renderZakat));
+["#aDate","#aSex"].forEach(id=>$(id).addEventListener("input",renderFamily));
+["#cStart","#cLen","#cPer","#nDate","#iType","#iDate"].forEach(id=>$(id).addEventListener("input",renderHer));
+$("#vKm").addEventListener("input",renderHim);
+$("#tap").addEventListener("click",()=>{
+  const d=DHIKR[T.i];T.n++;
+  if(T.n>=d[2]){T.n=0;T.rounds++;try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+  else{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+  renderTasbih();
+});
+$("#tReset").addEventListener("click",()=>{T.n=0;T.rounds=0;renderTasbih()});
+$("#dhikr").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;T.i=+b.dataset.k;T.n=0;T.rounds=0;renderTasbih()});
+
+/* onglets */
+const tabs=[...document.querySelectorAll(".tab[data-tab]")];
+function show(name){
+  tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===name));
+  document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!=="p-"+name);
+  try{store.set("tab",name)}catch(e){}
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener("click",()=>show(t.dataset.tab));
+  t.addEventListener("keydown",e=>{
+    if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+    const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.tab);
+  });
+});
+init();
+const h0=(location.hash||"").slice(1);
+show(tabs.some(t=>t.dataset.tab===h0)?h0:store.get("tab","dates"));
+
+</script>
+<script src="/assets/ads.js" defer></script>
+<script src="/assets/pwa.js" defer></script>
+<script src="/assets/content.js" defer></script>
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/recitation.js" defer></script>
+</body>
+</html>
